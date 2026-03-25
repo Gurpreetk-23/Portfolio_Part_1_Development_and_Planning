@@ -1,0 +1,136 @@
+---
+title: "Portfolio Part 1: Development and Planning"
+author: "Gurpreet Kaur"
+format:
+  html:
+    theme: cosmo
+editor: source
+execute: 
+  echo: true
+---
+# Data Description
+
+## Data Source
+The dataset used for this project is obtained from the official IMDb datasets, which are publicly available and regularly updated:
+
+https://datasets.imdbws.com/
+
+IMDb (Internet Movie Database) is a globally recognized platform that provides detailed information about movies, including ratings, genres, and release details. This makes the dataset highly relevant for real-world analysis in the entertainment and media industry.
+
+
+## Description of the Data
+The dataset consists of multiple files, with the main ones used in this project being:
+
+- **title.basics.tsv**: Contains information about movies such as title, genre, release year, runtime, and type (movie, TV show, etc.)
+- **title.ratings.tsv**: Contains the average IMDb rating and number of votes for each movie
+
+Key variables include:
+- `titleType` (categorical) – type of content (movie, TV show, etc.)
+- `startYear` (numeric) – release year
+- `runtimeMinutes` (numeric) – length of the movie
+- `genres` (string) – categories (e.g. Action, Drama)
+- `averageRating` (numeric) – IMDb rating
+- `numVotes` (numeric) – number of user votes (popularity)
+
+## Research Questions
+
+The aim of this project is to analyze factors that influence movie success and identify trends in the film industry.
+
+The key research questions are:
+
+1. What factors influence the success of a movie (e.g. genre, runtime, popularity)?
+2. Do certain genres consistently receive higher ratings?
+3. Is there a relationship between the number of votes (popularity) and movie ratings?
+4. How has movie production changed over time?
+5. Does movie runtime affect audience ratings?
+
+# Data Visualization
+
+## Planned Visualizations
+
+To answer the research questions, the following visualizations will be created:
+
+1. **Bar Chart – Average Rating by Genre**  
+   This will show which genres perform best in terms of audience ratings.
+
+2. **Line Chart – Number of Movies Released Over Time**  
+   This will illustrate trends in movie production across different years.
+
+3. **Scatter Plot – Number of Votes vs Rating**  
+   This will examine the relationship between popularity and perceived quality.
+
+## Key Insights to Highlight
+
+The visualizations will highlight:
+
+- High-performing genres based on average ratings  
+- Trends in movie production over time  
+- The relationship between popularity (votes) and ratings  
+- Patterns that may inform content strategy decisions  
+
+These insights aim to provide a clear understanding of what drives success in the movie industry.
+
+## Data Limitations / Missing Elements
+
+There are several limitations in the dataset:
+
+- Missing values are represented as “\N” instead of standard NA values  
+- The dataset does not include financial variables such as revenue or budget  
+- Some movies may have incomplete or inconsistent information 
+
+# Data Cleaning
+
+## Reformatting Variables  
+**YES**  
+- Variables such as `startYear` and `runtimeMinutes` will need to be converted into numeric format  
+- The `genres` variable may need to be separated into multiple categories  
+
+## Handling Missing Data  
+**YES**  
+- Missing values are coded as “\N” and must be converted to proper missing values  
+- Rows with missing critical data may need to be removed  
+
+
+## Filtering Data  
+**YES**  
+- The dataset will be filtered to include only movies (excluding TV shows and other content types)  
+- Irrelevant or incomplete records may also be removed  
+
+
+## Creating New Variables  
+**YES**  
+New variables will be created, such as:
+- Popularity categories based on number of votes  
+- Rating groups (e.g. high, medium, low)  
+- Simplified genre categories  
+
+
+## Joining Data  
+**YES**  
+- The title.basics and title.ratings datasets will be merged using a common identifier  
+- This allows movie characteristics to be combined with performance metrics  
+
+
+## Pivoting Data  
+**YES**  
+- Data may be reshaped to analyze genres individually and compare trends across categories  
+
+
+## Summarizing Variables  
+**YES**  
+- Calculations such as average rating by genre and number of movies per year will be performed  
+
+## Other Data Fixes
+
+- Ensuring consistency in formatting 
+- Removing duplicates
+- Cleaning text variables  
+
+## Excluding Variables  
+**YES**  
+- Variables not relevant to the research questions (e.g. adult content indicators or unused identifiers) will be excluded  
+
+
+# Conclusion
+
+This project uses IMDb data to understand what makes movies successful and how trends in the film industry change over time. By looking at factors like genre, popularity, runtime, and ratings, the goal is to find useful insights that could help companies make better decisions about the content they produce.
