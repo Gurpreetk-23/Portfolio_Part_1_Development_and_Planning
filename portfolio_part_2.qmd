@@ -1,0 +1,167 @@
+---
+title: "Portfolio Part 2: Data Cleaning and Rough Draft"
+author: "Gurpreet Kaur"
+format:
+  html:
+    theme: cosmo
+editor: source
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+# Project Overview
+
+This project uses IMDb data to explore what factors may influence movie success, focusing on ratings, popularity, genre, runtime, and release trends.
+
+## Research Questions
+
+1. What factors influence the success of a movie, such as genre, runtime, and popularity?
+2. Do certain genres consistently receive higher ratings?
+3. Is there a relationship between the number of votes and movie ratings?
+4. How has movie production changed over time?
+5. Does movie runtime affect audience ratings?
+
+# Data Source
+
+The data comes from the official IMDb non-commercial datasets page:
+
+- https://datasets.imdbws.com/
+
+The files used in this project are:
+
+- `title.basics.tsv.gz`
+- `title.ratings.tsv.gz`
+
+# Setup
+
+```{r}
+library(tidyverse)
+library(readr)
+library(tidyr)
+library(janitor)
+```
+
+```{r}
+# Read IMDb basics data directly from IMDb online
+basics <- read_tsv(
+  "https://datasets.imdbws.com/title.basics.tsv.gz",
+  na = "\\N",
+  show_col_types = FALSE
+)
+
+# Read IMDb ratings data directly from IMDb online
+ratings <- read_tsv(
+  "https://datasets.imdbws.com/title.ratings.tsv.gz",
+  na = "\\N",
+  show_col_types = FALSE
+)
+```
+
+
+```{r}
+basics <- basics |>
+  clean_names()
+
+ratings <- ratings |>
+  clean_names()
+```
+
+```{r}
+movies_only <- basics |>
+  filter(title_type == "movie")
+```
+
+```{r}
+movies_selected <- movies_only |>
+  select(
+    tconst,
+    primary_title,
+    start_year,
+    runtime_minutes,
+    genres
+  )
+```
+
+```{r}
+movies_joined <- movies_selected |>
+  inner_join(ratings, by = "tconst")
+```
+
+```{r}
+movies_clean <- movies_joined |>
+  mutate(
+    start_year = as.numeric(start_year),
+    runtime_minutes = as.numeric(runtime_minutes),
+    average_rating = as.numeric(average_rating),
+    num_votes = as.numeric(num_votes)
+  )
+```
+
+```{r}
+movies_clean <- movies_clean |>
+  filter(
+    !is.na(start_year),
+    !is.na(runtime_minutes),
+    !is.na(average_rating),
+    !is.na(num_votes),
+    !is.na(genres),
+    runtime_minutes > 0,
+    start_year >= 1900
+  )
+```
+
+```{r}
+movies_clean <- movies_clean |>
+  mutate(
+    decade = paste0(floor(start_year / 10) * 10, "s"),
+    popularity_group = case_when(
+      num_votes < 1000 ~ "Low",
+      num_votes < 10000 ~ "Medium",
+      TRUE ~ "High"
+    ),
+    rating_group = case_when(
+      average_rating < 5 ~ "Low Rated",
+      average_rating < 7 ~ "Medium Rated",
+      TRUE ~ "High Rated"
+    )
+  )
+```
+
+```{r}
+movies_genres <- movies_clean |>
+  separate_rows(genres, sep = ",")
+```
+
+
+```{r}
+movies_clean <- movies_clean |>
+  distinct()
+
+movies_genres <- movies_genres |>
+  distinct()
+```
+
+```{r}
+dir.create("data-clean", showWarnings = FALSE)
+
+write_csv(movies_clean, "data-clean/movies_clean.csv")
+write_csv(movies_genres, "data-clean/movies_by_genre.csv")
+```
+
+```{r}
+genre_summary <- movies_genres |>
+  group_by(genres) |>
+  summarise(
+    avg_rating = mean(average_rating, na.rm = TRUE),
+    avg_votes = mean(num_votes, na.rm = TRUE),
+    movie_count = n(),
+    .groups = "drop"
+  ) |>
+  filter(movie_count >= 500) |>
+  arrange(desc(avg_rating))
+```
+
+
+
